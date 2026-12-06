@@ -2,15 +2,20 @@
 
 > **解不开的心结，就系成蝴蝶结吧。**
 
-有些心结是解不开的——国产的 Agent 产品还不够完美，尚未比肩国外那些经年打磨、提示词圆熟、BUG 稀少、Loop 做得极稳的成熟之作。与其硬解，不如换个手法：**把它系成蝴蝶结**。
+国产 Agent 还在快速迭代：能力不差，但提示词、稳定性、工具循环的打磨程度参差不齐。与其逐个硬啃，不如换个手法——**把它们系成蝴蝶结**。
 
-Mizuki-Router 就是那根缎带。它在本地开一个统一入口，把一群各有短板的国产 Agent 后端，优雅地桥接、调度、故障切换到成熟稳定的能力之上——**心结不解自开，散乱的线头系成了蝴蝶结**。
+Mizuki-Router 就是那根缎带：在本机开一个统一入口，把一群各有短板的国产 Agent 后端桥接、调度、故障切换到成熟稳定的能力之上。一个本地端口，一群后端，一处选路。
 
-一个本地端口，一群后端，一处选路。
+## 它解决什么
+
+- **一个端口**：Codex / Claude Code / 通用客户端都接到 `127.0.0.1:8899`。
+- **虚拟模型**：客户端只写虚拟模型名（如 `auto` / `reasoning` / `fast`），改路由表即换后端，客户端零改动。
+- **额度感知**：上游异常或额度耗尽时自动摘除、切换候选，冷却后恢复。
+- **签到联动**：配合 [25-Auto-Token](https://github.com/Amia-py/25-Auto-Token) 每天续额度，凌晨也不断签。
 
 ## 架构
 
-```
+```text
 Codex Desktop/CLI --/v1/responses-----------\
                                             >  Mizuki-Router :8899 --\
 Claude Code CLI --/v1/messages--------------/      |                  \
@@ -19,11 +24,40 @@ Claude Code CLI --/v1/messages--------------/      |                  \
                                                   |
               +---------------+-------------------+------------------+
               |               |                   |                  |
-         国产后端 A      国产后端 B          国产后端 C           …（共 11 个）
+         国产后端 A      国产后端 B          国产后端 C           …（启用 11 个）
               \               |                   /
                ---- 统一转成 Chat Completions 内部协议 ----
                         （入口进来先转它，响应再转回入口协议）
 ```
+
+## 快速开始
+
+**环境**：Windows 10/11、Node.js 18+、PowerShell 5.1+。
+
+```powershell
+git clone https://github.com/Amia-py/Mizuki-Router.git
+cd Mizuki-Router
+
+# 1. 按 router-config.json 准备后端凭据（放 backends/，已被 .gitignore 排除）
+# 2. 启动路由，并把 Codex / Claude Code 指过来（会先备份原配置）
+powershell -ExecutionPolicy Bypass -File .\scripts\start-router.ps1
+
+# 3. 验证
+Invoke-RestMethod http://127.0.0.1:8899/health
+```
+
+> `start-router.ps1` 只写死了 node 路径（`D:\nodejs\node.exe`）；`watchdog.ps1` 里还有项目绝对路径。换机器时先改这两处，或自行用 `node router.cjs` 启动。
+
+改完后重启 Codex / Claude Code 才会用新端点。
+
+### 恢复旧端点
+
+每次启动都会生成带时间戳的备份：
+
+- Codex：`~/.codex/config.toml.bak-mizuki-router-*`
+- Claude Code：`~/.claude/settings.json.bak-mizuki-router-*`
+
+把备份复制回去即可。
 
 ## 入口
 
@@ -40,66 +74,53 @@ Claude Code CLI --/v1/messages--------------/      |                  \
 ### 四个 Agent 客户端都走本路由（CLI + GUI）
 
 | 客户端 | 形态 | 接入方式 |
-|---|---|---|
+| --- | --- | --- |
 | Claude Code CLI | CLI | `~/.claude/settings.json` 的 `env`：`ANTHROPIC_BASE_URL=http://127.0.0.1:8899` + `ANTHROPIC_AUTH_TOKEN=workbuddy` |
 | Codex CLI | CLI | `~/.codex/config.toml` 的 `[model_providers.workbuddy]`：`base_url=http://127.0.0.1:8899/v1`、`wire_api=responses` |
 | Claude GUI（桌面版） | GUI | 用户级环境变量 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_MODEL` |
 | Codex GUI（桌面版） | GUI | 用户级环境变量 `CODEX_APP_SERVER_OPENAI_BASE_URL=http://127.0.0.1:8899/v1` |
 
+> `ANTHROPIC_AUTH_TOKEN=workbuddy` 只是占位，路由不校验这个值；不要在里面填真实 key。
+
 ## 虚拟模型
 
-客户端只用虚拟模型名，路由表决定实际后端与真实模型，**改表即换后端，客户端零改动**。
+客户端只写虚拟模型名，`router-config.json` 的 `virtualModels` 决定实际后端与真实模型。**改表即换后端，客户端零改动。**
 
-| 虚拟模型 | 说明 |
-| --- | --- |
-| `auto` | 按候选顺序自动择优 |
-| `reasoning` | 推理优先的候选链 |
-| `fast` | 速度优先的候选链 |
+| 类别 | 名称 | 说明 |
+| --- | --- | --- |
+| 通用 | `auto` | 按候选顺序自动择优 |
+| 通用 | `reasoning` | 推理优先的候选链 |
+| 通用 | `fast` | 速度优先的候选链 |
+| Claude Code 档位 | `opus` / `sonnet` / `haiku` | 对齐 Claude 三档，按 AA 分数与性价比排候选 |
+| Claude Code 侧查询 | `claude-code-side-query` | 锁快模型，避免侧查询掉进慢推理 |
+| 指定后端 | `kimi` / `qwenwork` / `qwenwork-intl` / `qoder` / `trae` / `trae-global` | 强制走某一家 |
+| GPT 映射 | `gpt-6.2-sol` / `gpt-6.2-astra` / `gpt-6.1-*` / `gpt-6-*` / `gpt-5.*` | 把 GPT 档位映射到国产模型候选链 |
 
-也可以直接填真实模型名，路由会在支持它的后端里按优先级挑。
+也可以直接填真实模型名，路由会在支持它的后端里按优先级挑。完整候选链与分数注释见 `router-config.json` 的 `virtualModels`。
 
 ## 自动调度（额度感知）
 
 - 每个后端有状态 `healthy / drained`，以及 `requests / failures / lastError / drainedUntil`。
-- **被动检测**：上游返回 401/402/429、或响应体出现额度耗尽类信号 → 标记 `drained`，冷却 15 分钟。
-- **自动切换**：选路时跳过 drained 后端；本次失败且尚未写出响应头时，自动换下一个候选重试，最多 `maxRetries` 次。
+- **被动检测**：上游返回非 200（含 401/402/429），或响应体命中 `quotaSignals` 里的额度耗尽信号 → 标记 `drained`。
+- **冷却**：由 `drainCooldownMs` 控制；当前配置 45 秒，未配置时默认 15 分钟。
+- **自动切换**：选路跳过 drained；失败且尚未写出响应头时，换下一个候选，最多 `maxRetries` 次（当前 4）。
 - **自动恢复**：冷却到期后自动恢复；也可 `POST /admin/recover` 立即恢复。
 - 流已写出后的失败无法重试（客户端已收到部分数据），会发结束事件并标记该后端。
 
 ## 后端
 
-当前 **11 个后端**真实可用并参与自动调度，涵盖多家国产 Agent 产品（各凭据文件独立存放在本机 `backends/`，**不入库**）。压测七级 failover 全绿，逐级摘除与恢复均 HTTP 200。
+配置里共 17 个后端，默认启用 **11 个**，涵盖多家国产 Agent 产品。本机压测：逐级摘除 7 个后端再恢复，均返回 HTTP 200。
 
-> 各后端的接入方式、协议差异与凭据获取属于本机私有实现，不在此公开。启用/停用在 `router-config.json` 的 `enabled` 字段。
-
-## 使用
-
-```powershell
-# 启动路由 + 把 Codex / Claude Code 指向它（自动备份各自配置）
-powershell -ExecutionPolicy Bypass -File D:\KaiFa\wb-proxy\Mizuki-Router\scripts\start-router.ps1
-
-# 查看状态
-Invoke-RestMethod http://127.0.0.1:8899/health
-
-# 本机自检（tests/ 为本地实验脚本，不入库）
-node D:\KaiFa\wb-proxy\Mizuki-Router\tests\router-test.cjs
-```
-
-改完后重启 Codex / Claude Code 才会用新端点。
-
-### 恢复旧端点
-
-`start-router.ps1` 每次都会生成 `.bak-mizuki-router-<时间戳>` 备份：
-
-- Codex：`~/.codex/config.toml.bak-mizuki-router-*`
-- Claude Code：`~/.claude/settings.json.bak-mizuki-router-*`
-
-直接把备份复制回去即可。
+- 凭据独立存放在本机 `backends/`，**不入库**；仓库只保留路由核心、配置模板与少量适配器。
+- 启用/停用：`router-config.json` 的 `enabled` 字段。
+- 屏蔽模型：`blockedModels` 里的 `step-5-preview`、`glm-5.2-sft-harmony` 不会参与选路。
+- 浏览器登录状态：`browserState` 指向 `<backendId>-browser.json`，优先于旧凭据，失效自动回退。
+- 各后端的凭据获取、抓包与私有协议细节不入库；请使用你有权使用的账号，并遵守对应平台的服务条款。
 
 ## 扩展新后端
 
 1. 在 `router-config.json` 的 `backends` 加一项：`id / name / baseUrl / tokenSource / models / quotaSignals`。
-2. `tokenSource` 支持 `file`（相对本目录）、`wincred`、`env` 三种；另有 `browserState` 指向浏览器登录状态文件，**优先于旧凭据**、失效自动回退。
+2. `tokenSource` 支持 `file`（相对本目录）、`wincred`、`env` 三种；`browserState` 指向浏览器登录状态文件，**优先于旧凭据**、失效自动回退。
 3. 若后端需改写 system prompt 以兼容，设 `rewriteSystem: true`。
 4. 在 `virtualModels` 的候选列表里加入它，或直接用真实模型名调用。
 5. 私有协议的后端写一个适配器，把它的协议转成 Chat Completions（放 `backends/<protocol>-adapter.js`，在配置里声明 `protocol`）。
@@ -109,16 +130,33 @@ node D:\KaiFa\wb-proxy\Mizuki-Router\tests\router-test.cjs
 - 千问办公国际版桥（`:8891`）须保持运行（保活任务每小时检查重启）。
 - Qoder 的 cosy-key 约 1h 过期，适配器每次请求实时刷新。
 - 流中途失败的后端无法回滚已发出的内容，不能换后端重放。
-- 所有 token / key 都明文放在本机配置文件里，**别外传、别提交**。
+- `start-router.ps1` / `watchdog.ps1` 含作者本机绝对路径，换机器需先改。
 
-## 相关项目
+## 安全与边界
 
-| 项目 | 用途 |
-| --- | --- |
-| **Mizuki-Router**（本项目） | 本地多后端反代路由 |
-| **25-Auto-Token** | 全后端每日自动签到（含凌晨 25 点档） |
-| **Mizuki-Lab** | 研发过程的实验与工具集（**不公开**） |
+- token / key 只存在本机（配置文件、Windows 凭据管理器或环境变量），**别外传、别提交**。
+- 仓库只含路由核心、配置与适配器；`backends/*.json`、`*.pem`、`capture-*`、`tests/`、逆向文档、备份全部被 `.gitignore` 排除。
+- 仅供个人学习与研究；请遵守各后端平台的服务条款，不要用于转售或批量滥用。
+
+## 姊妹项目
+
+| 项目 | 用途 | 关系 |
+| --- | --- | --- |
+| **Mizuki-Router**（本项目） | 本地多后端反代路由 | 白天把能力接起来 |
+| [**25-Auto-Token**](https://github.com/Amia-py/25-Auto-Token) | 全后端每日自动签到（含 01:00 的 25 点档） | 夜里把额度续上 |
+| **Mizuki-Lab** | 研发实验与逆向工具集（**不公开**） | 提供签名 / WASM / 刷新脚本 |
+
+25-Auto-Token 复用本项目的凭据与 `:8899` 端口；它负责签到，本项目负责把签到后的额度真正用起来。接线细节见 [对接说明](https://github.com/Amia-py/25-Auto-Token/blob/main/INTEGRATION.md)。
+
+```text
+25-Auto-Token  01:00 / 09:55
+      |  复用凭据、确保 router 在线
+      v
+Mizuki-Router :8899  <-- Codex / Claude Code
+      |
+   11 个后端
+```
 
 ---
 
-*系好蝴蝶结，出发吧。*
+*白天把心结系成蝴蝶结；夜里，25 点替你守住额度。*
