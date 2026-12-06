@@ -1,0 +1,45 @@
+# ===== 凭据与密钥（绝不提交）=====
+backends/*.json
+*-key.json
+*-token.json
+*-auth.json
+*-creds.json
+*-access.json
+*-session.json
+*-decoded.json
+workbuddy-ai-token.json
+*.pem
+*.key
+*.enc
+*.dat
+
+# ===== 抓包与逆向现场（含请求头凭据）=====
+capture-all/
+capture-mitm/
+tests/
+*.log
+
+# ===== 逆向 / 内部文档（留在 Mizuki-Lab）=====
+RELAY-REVERSE-ENGINEERING.md
+MAGPIE-*.md
+GPT-MAPPING-BENCHMARK.md
+AA-MCP-SETUP.md
+BIOS-RTC-WAKE-*.md
+
+# ===== 配置备份 =====
+*.bak-*
+*.bak
+
+# ===== 运行时 / 大文件 =====
+node_modules/
+__pycache__/
+*.pyc
+
+# ===== 编辑器 / 系统 =====
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# ===== 内部抓取工具 =====
+scripts/capture-*
