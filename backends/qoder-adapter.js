@@ -67,9 +67,9 @@ function mintFields(e,uid,dtToken){
   return JSON.parse(readSlot(e,ret));
 }
 
-async function signAndRequest(cfg,chatBody){
+async function signAndRequest(cfg,chatBody,backendId){
   const {e,obj}=await loadWasm();
-  const auth=JSON.parse(fs.readFileSync(path.join(DIR,'qoder-auth.json'),'utf8'))[cfg.region]||{};
+  const auth=loadAuth(backendId||(cfg.region==='INTL'?'qoder-intl':'qoder-cn'))||{};
   const dtToken=auth.token,uid=auth.uid;
   const fields=mintFields(e,uid,dtToken);
   const ui=JSON.stringify({uid,encrypt_user_info:fields.encrypt_user_info,key:fields.key,organization_id:'',organization_tags:[],data_policy_agreed:true});
@@ -114,8 +114,26 @@ function convertNested(text,model){
   }
   out.push('data: [DONE]\n\n');return out;
 }
+// 浏览器登录状态：读 <backendId>-browser.json，缺失/过期返回 null（回退旧 auth 文件）
+function loadBrowser(backendId){
+  try{
+    const b=JSON.parse(fs.readFileSync(path.join(DIR,backendId+'-browser.json'),'utf8'));
+    if(b&&b.token&&!(b.exp&&Date.now()/1000>=Number(b.exp)-60))return b;
+  }catch{}
+  return null;
+}
+function loadAuth(backendId){
+  const b=loadBrowser(backendId);
+  if(b&&b.token)return {token:b.token,uid:b.uid||b.userId};
+  try{
+    const a=JSON.parse(fs.readFileSync(path.join(DIR,'qoder-auth.json'),'utf8'));
+    const region=REGIONS[backendId]?REGIONS[backendId].region:'CN';
+    const r=a[region]||{};
+    return r&&r.token?r:null;
+  }catch{return null}
+}
 function loadCreds(){
-  try{const a=JSON.parse(fs.readFileSync(path.join(DIR,'qoder-auth.json'),'utf8'));return (a.CN&&a.CN.token)?a:null}catch{return null}
+  return loadAuth('qoder-cn')||loadAuth('qoder-intl');
 }
 // Mimic an http.ClientRequest: emit 'response' (with a data/end EventEmitter), then 'error'.
 function request(bodyObj,backendId){

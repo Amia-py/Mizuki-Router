@@ -14,7 +14,17 @@ const ACCESS=path.join(__dirname,'autoclaw-access.json');
 const REFRESH=path.join(__dirname,'..','..','Mizuki-Lab','refresh-autoclaw.cjs');
 function md5(s){return crypto.createHash('md5').update(s).digest('hex')}
 function jwtExp(t){try{return JSON.parse(Buffer.from(t.split('.')[1],'base64url')).exp}catch{return 0}}
+// 浏览器登录状态优先（<backendId>-browser.json），缺失/过期回退本地 access 文件
+function loadBrowser(backendId){
+  try{
+    const b=JSON.parse(fs.readFileSync(path.join(__dirname,backendId+'-browser.json'),'utf8'));
+    if(b&&(b.access||b.token)&&!(b.exp&&Date.now()/1000>=Number(b.exp)-60))return b;
+  }catch{}
+  return null;
+}
 function loadCreds(){
+  const br=loadBrowser('autoclaw');
+  if(br)return {access:br.access||br.token};
   try{
     const a=JSON.parse(fs.readFileSync(ACCESS,'utf8'));
     if(a.access&&jwtExp(a.access)>Date.now()/1000+60)return a;

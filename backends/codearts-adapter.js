@@ -21,7 +21,18 @@ const PROJECT_ID = 'e5b53288b6794709bcec818cbe9c62cd';
 
 let cache = { creds: null, at: 0 };
 
+// 浏览器登录状态优先（<backendId>-browser.json），缺失/过期回退 state.vscdb 提取
+function loadBrowser(backendId) {
+  try {
+    const b = JSON.parse(fs.readFileSync(path.join(__dirname, backendId + '-browser.json'), 'utf8'));
+    if (b && b.accessKey && b.secretKey && !(b.exp && Date.now() / 1000 >= Number(b.exp) - 60)) return b;
+  } catch {}
+  return null;
+}
+
 function loadCreds() {
+  const b = loadBrowser('codearts');
+  if (b) return b;
   if (cache.creds && Date.now() - cache.at < 60000) return cache.creds;
   try {
     const out = execFileSync('D:\\Python311\\python.exe', [CRED_SCRIPT], { encoding: 'utf8', timeout: 10000 });
