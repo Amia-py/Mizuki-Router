@@ -1,6 +1,6 @@
 'use strict';
 /**
- * uni-router — 本地多后端反代路由中枢（虚拟模型中枢方案）
+ * Mizuki-Router — 本地多后端反代路由中枢（虚拟模型中枢方案）
  *
  * 入口：
  *   POST /v1/responses           Codex (Responses API)
@@ -851,7 +851,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url === '/v1/models' || url === '/models') {
     const data = Object.entries(CFG.virtualModels).map(([id, vm]) => ({
-      id, object: 'model', owned_by: 'uni-router', description: vm.description,
+      id, object: 'model', owned_by: 'Mizuki-Router', description: vm.description,
     }));
     for (const b of BACKENDS.values()) {
       for (const m of b.models || []) {
@@ -920,7 +920,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  log(`uni-router listening on http://${HOST}:${PORT}`);
+  log(`Mizuki-Router listening on http://${HOST}:${PORT}`);
   log(`backends: ${[...BACKENDS.values()].map((b) => `${b.id}${b.enabled ? '' : '(off)'}`).join(', ')}`);
   log(`virtual models: ${Object.keys(CFG.virtualModels).join(', ')}`);
 });
