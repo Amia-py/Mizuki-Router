@@ -18,7 +18,7 @@ Write-Host "router OK, ready backends=$ready, virtual models=$($health.virtualMo
 Write-Host '2/3 configuring Codex (~/.codex/config.toml)...'
 $codexCfg = Join-Path $env:USERPROFILE '.codex\config.toml'
 if (Test-Path $codexCfg) {
-  Copy-Item $codexCfg "$codexCfg.bak-unirouter-$(Get-Date -Format yyyyMMdd-HHmmss)" -Force
+  Copy-Item $codexCfg "$codexCfg.bak-mizuki-router-$(Get-Date -Format yyyyMMdd-HHmmss)" -Force
   $lines = Get-Content $codexCfg
   $inWorkbuddy = $false
   for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -34,7 +34,7 @@ if (Test-Path $codexCfg) {
 Write-Host '3/3 configuring Claude Code (~/.claude/settings.json)...'
 $claudeCfg = Join-Path $env:USERPROFILE '.claude\settings.json'
 if (Test-Path $claudeCfg) {
-  Copy-Item $claudeCfg "$claudeCfg.bak-unirouter-$(Get-Date -Format yyyyMMdd-HHmmss)" -Force
+  Copy-Item $claudeCfg "$claudeCfg.bak-mizuki-router-$(Get-Date -Format yyyyMMdd-HHmmss)" -Force
   $json = Get-Content $claudeCfg -Raw | ConvertFrom-Json
   if (-not $json.PSObject.Properties['env']) { $json | Add-Member -NotePropertyName 'env' -NotePropertyValue (New-Object PSObject) }
   $e = $json.env

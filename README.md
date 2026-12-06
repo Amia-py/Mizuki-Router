@@ -81,7 +81,7 @@ powershell -ExecutionPolicy Bypass -File D:\KaiFa\wb-proxy\Mizuki-Router\scripts
 # 查看状态
 Invoke-RestMethod http://127.0.0.1:8899/health
 
-# 自检（三种入口 + failover）
+# 本机自检（tests/ 为本地实验脚本，不入库）
 node D:\KaiFa\wb-proxy\Mizuki-Router\tests\router-test.cjs
 ```
 
@@ -89,10 +89,10 @@ node D:\KaiFa\wb-proxy\Mizuki-Router\tests\router-test.cjs
 
 ### 恢复旧端点
 
-`start-router.ps1` 每次都会生成 `.bak-unirouter-<时间戳>` 备份：
+`start-router.ps1` 每次都会生成 `.bak-mizuki-router-<时间戳>` 备份：
 
-- Codex：`~/.codex/config.toml.bak-unirouter-*`
-- Claude Code：`~/.claude/settings.json.bak-unirouter-*`
+- Codex：`~/.codex/config.toml.bak-mizuki-router-*`
+- Claude Code：`~/.claude/settings.json.bak-mizuki-router-*`
 
 直接把备份复制回去即可。
 
