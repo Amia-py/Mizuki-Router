@@ -55,7 +55,21 @@ Lite 版用 Go 重写了路由、协议转换、调度与静态后端直连，�
 
 ## 快速开始
 
-**环境**：Windows 10/11、Node.js 18+、PowerShell 5.1+。
+**环境**：Windows 10/11、PowerShell 5.1+。Node.js 18+ 可由安装脚本自动下载，也可自己装。
+
+### 一键安装（推荐）
+
+从 [Releases](https://github.com/Amia-py/Mizuki-Router/releases/tag/v1.0.0) 下载任意一个：
+
+| 文件 | 用法 |
+| --- | --- |
+| `Mizuki-Router-Setup.exe` | 双击运行，选目录 → 自动释放 Lite 核心 + 配置 → 问你要不要立刻启动。零依赖 |
+| `Mizuki-Router-Setup.msi` | 标准 Windows 安装向导，装到 `Program Files\Mizuki-Router` |
+| `install.ps1` | 源码仓库里直接跑：`powershell -ExecutionPolicy Bypass -File .\install.ps1`（完整版） |
+
+安装器**不携带任何凭据**，只放程序和配置。装好后按下面的说明把 token 放进 `backends/`。脚本会自动探测 Node（找不到可用 `-AutoNodeDownload` 让它下载），并把 Codex / Claude Code 指过来（改前自动备份）。
+
+### 手动安装
 
 ```powershell
 git clone https://github.com/Amia-py/Mizuki-Router.git
