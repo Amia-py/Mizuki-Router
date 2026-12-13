@@ -18,7 +18,7 @@ Mizuki-Router 就是那根缎带：在本机开一个统一入口，把一群各
 - **一个端口**：Codex / Claude Code / 通用客户端都接到 `127.0.0.1:8899`。
 - **虚拟模型**：客户端只写虚拟模型名（如 `auto` / `reasoning` / `fast`），改路由表即换后端，客户端零改动。
 - **额度感知**：上游异常或额度耗尽时自动摘除、切换候选，冷却后恢复。
-- **签到联动**：配合 [25-Auto-Token](https://github.com/Amia-py/25-Auto-Token) 每天续额度，凌晨也不断签。
+- **签到联动**：配合 [25-Auto-Token](https://github.com/Amia-py/25-Auto-Token) 每天续额度——**25 点，Nightcord 见**，凌晨也不断签。
 
 ## 架构
 
@@ -169,10 +169,10 @@ Invoke-RestMethod http://127.0.0.1:8899/health
 | 项目 | 用途 | 关系 |
 | --- | --- | --- |
 | **Mizuki-Router**（本项目） | 本地多后端反代路由 | 白天把能力接起来 |
-| [**25-Auto-Token**](https://github.com/Amia-py/25-Auto-Token) | 全后端每日自动签到（含 01:00 的 25 点档） | 夜里把额度续上 |
+| [**25-Auto-Token**](https://github.com/Amia-py/25-Auto-Token) | 全后端每日自动签到（含 01:00 的 25 点档） | 「25 点，Nightcord 见」——夜里把额度续上 |
 | **Mizuki-Lab** | 研发实验与逆向工具集（**不公开**） | 提供签名 / WASM / 刷新脚本 |
 
-25-Auto-Token 复用本项目的凭据与 `:8899` 端口；它负责签到，本项目负责把签到后的额度真正用起来。一个在夜里把额度续上，一个在白天把心结系好——白天与夜里，是同一个蝴蝶结的两面。接线细节见 [对接说明](https://github.com/Amia-py/25-Auto-Token/blob/main/INTEGRATION.md)。
+25-Auto-Token 复用本项目的凭据与 `:8899` 端口；它负责签到，本项目负责把签到后的额度真正用起来。它那句「**25 点，Nightcord 见**」和这里这句「**解不开的心结，就系成蝴蝶结吧**」说的是同一件事的两面：夜里替你到 25 点报到，白天把攒下的额度系成一个能用的蝴蝶结。接线细节见 [对接说明](https://github.com/Amia-py/25-Auto-Token/blob/main/INTEGRATION.md)。
 
 ```text
 25-Auto-Token  01:00 / 09:55
