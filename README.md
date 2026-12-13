@@ -1,5 +1,10 @@
 # Mizuki-Router
 
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A518-green.svg)](https://nodejs.org/)
+[![Go Lite](https://img.shields.io/badge/lite-6.29%20MB-orange.svg)](dist-lite/README-LITE.md)
+
 > **解不开的心结，就系成蝴蝶结吧。**
 
 国产 Agent 还在快速迭代：能力不差，但提示词、稳定性、工具循环的打磨程度参差不齐。与其逐个硬啃，不如换个手法——**把它们系成蝴蝶结**。
@@ -29,6 +34,15 @@ Claude Code CLI --/v1/messages--------------/      |                  \
                ---- 统一转成 Chat Completions 内部协议 ----
                         （入口进来先转它，响应再转回入口协议）
 ```
+
+## 两个版本
+
+| 版本 | 入口 | 体积 | 适合 |
+| --- | --- | --- | --- |
+| **完整版** | `node router.cjs` |源码 + Node 18+| 功能最全，适配器内嵌 |
+| **Lite 版** | `dist-lite/router-lite.exe` | **6.29 MB 单文件** | 静态后端零依赖；协议后端经 Node 桥接复用适配器 |
+
+Lite 版用 Go 重写了路由、协议转换、调度与静态后端直连，仅四类需签名/WASM 的协议后端拉起 Node 桥接。两者入口协议与配置完全兼容，客户端零改动。详见 [Lite 版说明](dist-lite/README-LITE.md)。
 
 ## 快速开始
 
@@ -131,6 +145,10 @@ Invoke-RestMethod http://127.0.0.1:8899/health
 - Qoder 的 cosy-key 约 1h 过期，适配器每次请求实时刷新。
 - 流中途失败的后端无法回滚已发出的内容，不能换后端重放。
 - `start-router.ps1` / `watchdog.ps1` 含作者本机绝对路径，换机器需先改。
+
+## 许可证
+
+本项目采用 [GNU AGPL-3.0](LICENSE)：可自由使用、修改、分发；若以网络服务形式向用户提供修改后的版本，须公开对应源码。
 
 ## 安全与边界
 
