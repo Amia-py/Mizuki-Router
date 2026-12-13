@@ -34,6 +34,8 @@ BIOS-RTC-WAKE-*.md
 node_modules/
 __pycache__/
 *.pyc
+*.exe
+*.exe~
 
 # ===== 编辑器 / 系统 =====
 .vs/
