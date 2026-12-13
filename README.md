@@ -1,5 +1,7 @@
 # Mizuki-Router
 
+![解不开的心结，就系成蝴蝶结吧](assets/mizuki-quote.png)
+
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A518-green.svg)](https://nodejs.org/)
@@ -176,5 +178,7 @@ Mizuki-Router :8899  <-- Codex / Claude Code
 ```
 
 ---
+
+![解不开的心结，就系成蝴蝶结吧](assets/mizuki-quote.png)
 
 *白天把心结系成蝴蝶结；夜里，25 点替你守住额度。*

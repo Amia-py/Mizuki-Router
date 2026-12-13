@@ -1,5 +1,7 @@
 # Mizuki-Router Lite
 
+![解不开的心结，就系成蝴蝶结吧](../assets/mizuki-quote.png)
+
 Go 重写的轻量版路由核心。相比 Node 原版，**单文件 6.29 MB**，无需安装 Node 依赖即可跑起路由、转换、调度与静态后端；需要签名或 WASM 的协议后端通过内置 Node 桥接复用原适配器。
 
 ## 它和原版的关系
@@ -68,3 +70,9 @@ $env:CGO_ENABLED='0'
 Set-Location D:\KaiFa\wb-proxy\Mizuki-Router\lite
 & D:\KaiFa\toolchain\go\bin\go.exe build -trimpath -ldflags="-s -w" -o router-lite.exe .
 ```
+
+---
+
+![解不开的心结，就系成蝴蝶结吧](../assets/mizuki-quote.png)
+
+*心结系成蝴蝶结，路由也能轻装上阵。*
