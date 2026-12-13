@@ -1,19 +1,19 @@
 # Mizuki-Router
 
-![解不开的心结，就系成蝴蝶结吧](assets/mizuki-quote.png)
+> **解不开的心结，就系成蝴蝶结吧。**
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A518-green.svg)](https://nodejs.org/)
 [![Go Lite](https://img.shields.io/badge/lite-6.29%20MB-orange.svg)](dist-lite/README-LITE.md)
 
-> **解不开的心结，就系成蝴蝶结吧。**
-
-国产 Agent 还在快速迭代：能力不差，但提示词、稳定性、工具循环的打磨程度参差不齐。与其逐个硬啃，不如换个手法——**把它们系成蝴蝶结**。
+国产 Agent 还在快速迭代：能力不差，但提示词、稳定性、工具循环的打磨程度参差不齐。与其逐个硬啃，不如换个手法——**把解不开的心结，系成蝴蝶结**。
 
 Mizuki-Router 就是那根缎带：在本机开一个统一入口，把一群各有短板的国产 Agent 后端桥接、调度、故障切换到成熟稳定的能力之上。一个本地端口，一群后端，一处选路。
 
 ## 它解决什么
+
+一句话：**解不开的心结，就系成蝴蝶结吧。** 国产品牌各自的能力、额度与脾气是一堆解不开的结，这里不逐个硬解，而是把它们系成一个能用的整体。
 
 - **一个端口**：Codex / Claude Code / 通用客户端都接到 `127.0.0.1:8899`。
 - **虚拟模型**：客户端只写虚拟模型名（如 `auto` / `reasoning` / `fast`），改路由表即换后端，客户端零改动。
@@ -21,6 +21,8 @@ Mizuki-Router 就是那根缎带：在本机开一个统一入口，把一群各
 - **签到联动**：配合 [25-Auto-Token](https://github.com/Amia-py/25-Auto-Token) 每天续额度，凌晨也不断签。
 
 ## 架构
+
+每一根缎带都单独看不出什么，系在一起才是蝴蝶结。路由的做法也一样：不让客户端去理解每个后端的脾气，而是在中间把它们拢成一处。
 
 ```text
 Codex Desktop/CLI --/v1/responses-----------\
@@ -102,6 +104,8 @@ Invoke-RestMethod http://127.0.0.1:8899/health
 
 客户端只写虚拟模型名，`router-config.json` 的 `virtualModels` 决定实际后端与真实模型。**改表即换后端，客户端零改动。**
 
+这一步就是打结的地方：客户端眼里只有一个名字，底下是哪几根缎带、按什么次序系，全在配置里。心结留在路由内部，递给客户端的是一个干净的蝴蝶结。
+
 | 类别 | 名称 | 说明 |
 | --- | --- | --- |
 | 通用 | `auto` | 按候选顺序自动择优 |
@@ -123,9 +127,11 @@ Invoke-RestMethod http://127.0.0.1:8899/health
 - **自动恢复**：冷却到期后自动恢复；也可 `POST /admin/recover` 立即恢复。
 - 流已写出后的失败无法重试（客户端已收到部分数据），会发结束事件并标记该后端。
 
+蝴蝶结不是系一次就完：哪根缎带松了（额度耗尽、上游报错），先解开它、换下一根，等它缓过来再系回去。调度做的就是这件事，只是不需要你动手。
+
 ## 后端
 
-配置里共 17 个后端，默认启用 **11 个**，涵盖多家国产 Agent 产品。本机压测：逐级摘除 7 个后端再恢复，均返回 HTTP 200。
+配置里共 17 个后端，默认启用 **11 个**，涵盖多家国产 Agent 产品——这就是拿来打结的 11 根缎带。本机压测：逐级摘除 7 个后端再恢复，均返回 HTTP 200。
 
 - 凭据独立存放在本机 `backends/`，**不入库**；仓库只保留路由核心、配置模板与少量适配器。
 - 启用/停用：`router-config.json` 的 `enabled` 字段。
@@ -166,7 +172,7 @@ Invoke-RestMethod http://127.0.0.1:8899/health
 | [**25-Auto-Token**](https://github.com/Amia-py/25-Auto-Token) | 全后端每日自动签到（含 01:00 的 25 点档） | 夜里把额度续上 |
 | **Mizuki-Lab** | 研发实验与逆向工具集（**不公开**） | 提供签名 / WASM / 刷新脚本 |
 
-25-Auto-Token 复用本项目的凭据与 `:8899` 端口；它负责签到，本项目负责把签到后的额度真正用起来。接线细节见 [对接说明](https://github.com/Amia-py/25-Auto-Token/blob/main/INTEGRATION.md)。
+25-Auto-Token 复用本项目的凭据与 `:8899` 端口；它负责签到，本项目负责把签到后的额度真正用起来。一个在夜里把额度续上，一个在白天把心结系好——白天与夜里，是同一个蝴蝶结的两面。接线细节见 [对接说明](https://github.com/Amia-py/25-Auto-Token/blob/main/INTEGRATION.md)。
 
 ```text
 25-Auto-Token  01:00 / 09:55
@@ -179,6 +185,6 @@ Mizuki-Router :8899  <-- Codex / Claude Code
 
 ---
 
-![解不开的心结，就系成蝴蝶结吧](assets/mizuki-quote.png)
+> **解不开的心结，就系成蝴蝶结吧。**
 
 *白天把心结系成蝴蝶结；夜里，25 点替你守住额度。*
