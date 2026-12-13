@@ -20,6 +20,11 @@ Mizuki-Router 就是那根缎带：在本机开一个统一入口，把一群各
 - **额度感知**：上游异常或额度耗尽时自动摘除、切换候选，冷却后恢复。
 - **签到联动**：配合 [25-Auto-Token](https://github.com/Amia-py/25-Auto-Token) 每天续额度——**25 点，Token 见**，凌晨也不断签。
 
+![Mizuki-Router health 状态面板](assets/health.png)
+
+> 真实 `/health` 响应渲染：17 个后端、11 个启用，额度感知调度与状态一目了然。
+> 截图由 [`scripts/gen-health-shot.cjs`](scripts/gen-health-shot.cjs) 生成，只含状态，不含凭据。
+
 ## 架构
 
 每一根缎带都单独看不出什么，系在一起才是蝴蝶结。路由的做法也一样：不让客户端去理解每个后端的脾气，而是在中间把它们拢成一处。

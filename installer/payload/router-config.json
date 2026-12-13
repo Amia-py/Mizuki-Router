@@ -1,0 +1,905 @@
+{
+  "port": 8899,
+  "host": "127.0.0.1",
+  "drainCooldownMs": 45000,
+  "maxRetries": 4,
+  "requestTimeoutMs": 180000,
+  "backends": [
+    {
+      "id": "workbuddy-cn",
+      "name": "WorkBuddy CN",
+      "baseUrl": "https://www.workbuddy.cn/v2/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "../wb-codex-proxy-dist/token.json",
+        "field": "token"
+      },
+      "models": [
+        "hy4flash-free",
+        "deepseek-v4.1-flash",
+        "deepseek-v4-pro",
+        "deepseek-v4-flash",
+        "glm-5.3",
+        "kimi-k2.8-preview"
+      ],
+      "capabilities": [
+        "tools",
+        "vision",
+        "reasoning"
+      ],
+      "rewriteSystem": true,
+      "priority": 1,
+      "quotaSignals": [
+        "11128",
+        "insufficient_quota",
+        "daily_quota",
+        "quota",
+        "credit",
+        "429",
+        "402"
+      ],
+      "browserState": "backends/workbuddy-cn-browser.json"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi (Moonshot Coding)",
+      "baseUrl": "https://agent-gw.kimi.com/coding/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/kimi-key.json",
+        "field": "apiKey"
+      },
+      "models": [
+        "k2p6",
+        "k3-agent",
+        "kimi-k2",
+        "kimi-k2-thinking"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 2,
+      "note": "明文 key from KimiData/daimon/kimi-code-key.json；实测 HTTP 200。沿用账号额度。",
+      "browserState": "backends/kimi-browser.json"
+    },
+    {
+      "id": "codearts",
+      "name": "CodeArts Agent (Huawei)",
+      "protocol": "codearts",
+      "baseUrl": "https://snap-access.cn-north-4.myhuaweicloud.com/api/v2/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/codearts-creds.json",
+        "field": "accessKey"
+      },
+      "models": [
+        "glm-5.3",
+        "glm-4.7",
+        "deepseek-v4.1-flash",
+        "claude-opus-4-6"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 3,
+      "requiresClient": "D:\\CodeArts Agent\\codearts-agent.exe",
+      "note": "反编译刷新逻辑+忠实复刻SDK-HMAC-SHA256签名+IAM拿project id，实测HTTP 200。需 CodeArts 客户端在线保活临时AK/SK（约2h刷新）。适配器 backends/codearts-adapter.js"
+    },
+    {
+      "id": "officeace",
+      "name": "果办 OfficeAce (ModelArts)",
+      "baseUrl": "https://modelgw-0006.officeace.cn-southwest-2.huaweicloud-agentarts.com/v2/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/officeace-key.json",
+        "field": "basic"
+      },
+      "authScheme": "basic",
+      "models": [
+        "glm-5.3-flash",
+        "glm-5.3",
+        "deepseek-v4.1-flash",
+        "kimi-k3.1-pro",
+        "openpangu-2.1-pro",
+        "glm-5.2"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 4,
+      "extraHeaders": {
+        "user-agent": "AsyncOpenAI/Python 3.57.0",
+        "x-officeace-client": "pc",
+        "x-stainless-lang": "python",
+        "x-stainless-package-version": "3.57.0"
+      },
+      "note": "Frida hook libssl SSL_write 抓到明文 Basic(32hex:32hex)，直连 HTTP 200 实测通过。客户端重启可能轮换凭据，需重新抓。",
+      "browserState": "backends/officeace-browser.json"
+    },
+    {
+      "id": "workbuddy-ai",
+      "name": "WorkBuddy AI",
+      "baseUrl": "https://www.workbuddy.ai/v2/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "workbuddy-ai-token.json",
+        "field": "token"
+      },
+      "models": [
+        "hy4flash-free",
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash"
+      ],
+      "rewriteSystem": true,
+      "priority": 61,
+      "enabled": false,
+      "note": "token 有效但渠道校验(11128/RemoteDisconnected)拦直连；需借壳官方客户端"
+    },
+    {
+      "id": "trae-cn",
+      "name": "Trae CN (embedded)",
+      "protocol": "trae",
+      "baseUrl": "https://trae-api-cn.mchost.guru/api/agent/v3/llm_utils_chat",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/trae-cn-auth.json",
+        "field": "token"
+      },
+      "models": [
+        "auto",
+        "trae",
+        "trae-cn"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 9,
+      "enabled": true,
+      "note": "反编译内嵌：解客户端 dGMF codec 拿 Cloud-IDE-JWT+设备，IDE 私有协议 llm_utils_chat，SSE 转 OpenAI。默认 Doubao-Seed-2.1-Turbo，实测200。每日签到 +100。"
+    },
+    {
+      "id": "trae-global",
+      "name": "Trae Global (embedded)",
+      "protocol": "trae",
+      "baseUrl": "https://coresg-normal.trae.ai/api/agent/v3/llm_utils_chat",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/trae-global-auth.json",
+        "field": "token"
+      },
+      "models": [
+        "auto",
+        "trae-global"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 10,
+      "enabled": true,
+      "note": "SG 区内嵌适配器，默认 Dola-Seed-2.0-Code，实测200。国际版无签到。"
+    },
+    {
+      "id": "qoder-cn",
+      "name": "Qoder CN (WASM embedded)",
+      "protocol": "qoder",
+      "baseUrl": "https://gateway.qoder.com.cn/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/qoder-cn-token.json",
+        "field": "token"
+      },
+      "models": [
+        "auto",
+        "flash",
+        "fast"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 7,
+      "enabled": true,
+      "note": "反编译 WASM 内嵌路由：适配器直接用 WASM mint cosy-key + 签名，无需外部桥。模型 fast 实测200。"
+    },
+    {
+      "id": "qoder-intl",
+      "name": "Qoder 国际版 (WASM embedded)",
+      "protocol": "qoder",
+      "baseUrl": "https://api2.qoder.sh/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/qoder-cn-token.json",
+        "field": "token"
+      },
+      "models": [
+        "auto"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 8,
+      "enabled": true,
+      "note": "同 CN，内嵌 WASM 签名；网关 api2.qoder.sh。hmodel 排队4000+，最低优先级备用。"
+    },
+    {
+      "id": "qwenwork-cn",
+      "name": "千问办公 中国版 (MaaS)",
+      "baseUrl": "https://api9.qwenwork.cn/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/qwenwork-cn-key.json",
+        "field": "token"
+      },
+      "models": [
+        "flash",
+        "pro",
+        "lite",
+        "qwen3.8-flash",
+        "qwen3.8-max",
+        "qwen4-max",
+        "glm-5.3",
+        "kimi-k3"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 5,
+      "enabled": true,
+      "requiresClient": "D:\\QwenWorkCN\\2.1.0-26111906\\QwenWorkCN.exe",
+      "note": "OSCrypt解 engine-maas-key.dat 拿 sk-mm-v1 key；实测200。key约2h过期，运行 tests/refresh-qwenwork-key.py 刷新（客户端在线会自动续期.dat）。模型 flash/pro/lite/qwen3.8-flash/glm-5.3/kimi-k3 实测可用",
+      "browserState": "backends/qwenwork-cn-browser.json"
+    },
+    {
+      "id": "qwenwork-intl",
+      "name": "千问办公 国际版 (WAF bridge)",
+      "baseUrl": "http://127.0.0.1:8891/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/qwenwork-intl-key.json",
+        "field": "token"
+      },
+      "models": [
+        "flash",
+        "qwen3.8-flash"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 6,
+      "enabled": true,
+      "requiresBridge": "backends/qwenwork-intl-bridge.py",
+      "note": "阿里WAF需真浏览器过challenge；本地 Playwright 桥 :8891 内置 Chrome 过WAF后用JWT转发，实测200。桥接服务须先启动。",
+      "browserState": "backends/qwenwork-intl-browser.json"
+    },
+    {
+      "id": "doubao-work",
+      "name": "豆包工作",
+      "baseUrl": "",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/doubao-token.json",
+        "field": "token"
+      },
+      "models": [],
+      "priority": 76,
+      "enabled": false,
+      "note": "resources.pak 高熵加密，无明文端点；本地端口非对话接口；需 CDP/JS 注入借壳"
+    },
+    {
+      "id": "marvis",
+      "name": "Marvis",
+      "baseUrl": "",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/marvis-token.json",
+        "field": "token"
+      },
+      "models": [],
+      "priority": 77,
+      "enabled": false,
+      "note": "无通用 chat API；A2A 仅 image/ppt；主对话走签名网关(HMAC)，需借壳签名模块"
+    },
+    {
+      "id": "kimi-web",
+      "name": "Kimi Web (access token)",
+      "baseUrl": "https://api.moonshot.cn/v1/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/kimi-web-token.json",
+        "field": "token"
+      },
+      "models": [
+        "kimi-k2",
+        "moonshot-v1-128k"
+      ],
+      "priority": 78,
+      "enabled": false,
+      "note": "kimiWeb accessToken 在 KimiData/daimon/config.json；端点待实测"
+    },
+    {
+      "id": "autoclaw",
+      "name": "AutoClaw2 (Zhipu, embedded)",
+      "protocol": "autoclaw",
+      "baseUrl": "https://autoglm-acceleration-api.zhipuai.cn/autoclaw-proxy/proxy/autoclaw/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/autoclaw-access.json",
+        "field": "access"
+      },
+      "models": [
+        "zai_auto",
+        "zai_auto-fast",
+        "zai_glm-5.4",
+        "zaicoding_glm-5.3",
+        "zai_glm-5.3-flash",
+        "zai_glm-5.3-flashx-legal"
+      ],
+      "capabilities": [
+        "tools",
+        "reasoning"
+      ],
+      "rewriteSystem": false,
+      "priority": 11,
+      "enabled": true,
+      "note": "OSCrypt解凭剧+自动refresh；X-Authorization签名头；MANAGED_HOST实测200；每日签到+200积分"
+    },
+    {
+      "id": "codearts-agent",
+      "name": "CodeArts Agent (Huawei)",
+      "baseUrl": "https://ide.cn-north-4.myhuaweicloud.com/api/v2/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/codearts-token.json",
+        "field": "token"
+      },
+      "models": [],
+      "priority": 80,
+      "enabled": false,
+      "note": "内核 SM4 加密(X-Security-token+密钥交换)；本地环回 :47279/:58417 按需启动但未常驻；借壳候选"
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode (Zhipu)",
+      "baseUrl": "https://zcode.z.ai/api/v1/zcode-plan/chat/completions",
+      "tokenSource": {
+        "type": "file",
+        "file": "backends/zcode-token.json",
+        "field": "token"
+      },
+      "models": [],
+      "priority": 81,
+      "enabled": false,
+      "note": "opencode 衍生重品牌；zcode-plan 需 OAuth JWT(DPAPI 加密)；标准 api.z.ai/paas/v4 可自带 key 直连"
+    }
+  ],
+  "virtualModels": {
+    "auto": {
+      "description": "自动选路：按优先级挑健康的后端，额度耗尽自动切换到下一个",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4flash-free"
+        },
+        {
+          "backend": "kimi",
+          "model": "k2p6"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        },
+        {
+          "backend": "qwenwork-intl",
+          "model": "flash"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        },
+        {
+          "backend": "trae-cn",
+          "model": "Doubao-Seed-2.1-Turbo"
+        }
+      ]
+    },
+    "reasoning": {
+      "description": "强推理：Kimi K3.1 Pro(AA46.6) → Hy4 深度 → CodeArts/果办 GLM（pro 不如 flash，已移除）",
+      "candidates": [
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3"
+        }
+      ]
+    },
+    "kimi": {
+      "description": "强制走 Kimi",
+      "candidates": [
+        {
+          "backend": "kimi",
+          "model": "k2p6"
+        }
+      ]
+    },
+    "fast": {
+      "description": "快回答：优先 WorkBuddy 闪速模型",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4flash-free"
+        },
+        {
+          "backend": "kimi",
+          "model": "k2p6"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        }
+      ]
+    },
+    "qwenwork": {
+      "description": "强制走千问办公 MaaS",
+      "candidates": [
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        }
+      ]
+    },
+    "qwenwork-intl": {
+      "description": "强制走千问办公国际版（WAF 桥）",
+      "candidates": [
+        {
+          "backend": "qwenwork-intl",
+          "model": "flash"
+        }
+      ]
+    },
+    "qoder": {
+      "description": "强制走 Qoder CN（WASM 签名桥）",
+      "candidates": [
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        }
+      ]
+    },
+    "trae": {
+      "description": "强制走 Trae CN（内嵌私有协议）",
+      "candidates": [
+        {
+          "backend": "trae-cn",
+          "model": "Doubao-Seed-2.1-Turbo"
+        }
+      ]
+    },
+    "trae-global": {
+      "description": "强制走 Trae Global（SG，内嵌私有协议）",
+      "candidates": [
+        {
+          "backend": "trae-global",
+          "model": "Dola-Seed-2.0-Code"
+        }
+      ]
+    },
+    "opus": {
+      "description": "Opus 档[AA59]：Kimi K3.1 Pro(47) → Qwen4 Max(43) → GLM-5.4(42) → HungerG(审美)",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "kimi-k3.1-pro"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen4-max"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        },
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "hmodel"
+        }
+      ]
+    },
+    "sonnet": {
+      "description": "Sonnet 档[AA55]：性价比优先 - MiMo Pro(30分/115值) → Hy4(35/34) → GLM5.3Flash(28/48) → DeepSeekFlash(32/53) → GLM5.4(42/8.3,难题备用)",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "mimo-v2.6-pro"
+        },
+        {
+          "backend": "trae-cn",
+          "model": "mimo-v2.6-pro"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4std"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen3.8-max"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        }
+      ]
+    },
+    "haiku": {
+      "description": "Haiku 档[AA37]：性价比优先 - Hy4Flash(24分/427值) → MiMo Flash(27/207) → GLM5.3Flash(28/48) → DeepSeek Flash(32/53) → 太空兔 → Qwen Flash → OpenPangu(仅Flash)",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4flash-free"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "mimo-v2.6-flash"
+        },
+        {
+          "backend": "trae-cn",
+          "model": "mimo-v2.6-flash"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "space-bunny"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "minimax-m3.1-flash"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen3.8-flash"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "openpangu-2.0-flash"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        }
+      ]
+    },
+    "claude-code-side-query": {
+      "description": "Claude Code auto-mode scan / 侧查询分类器：锁死快速 Flash，避免回退到慢推理模型",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4flash-free"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "space-bunny"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        }
+      ]
+    },
+    "fable": {
+      "description": "Fable 档[AA65 最高]：Kimi K3.1 Pro(47) → Qwen4 Max(43) → GLM-5.4(42) → Kimi K3 Agent",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "kimi-k3.1-pro"
+        },
+        {
+          "backend": "officeace",
+          "model": "kimi-k3.1-pro"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen4-max"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        },
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        }
+      ]
+    },
+    "gpt-6.2-sol": {
+      "description": "GPT-6.2 Sol 旗舰[AA57.3]：Kimi K3.1 Pro(46.6) → Qwen4 Max(42.8) → GLM-5.4",
+      "candidates": [
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen4-max"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        },
+        {
+          "backend": "officeace",
+          "model": "kimi-k3.1-pro"
+        }
+      ]
+    },
+    "gpt-6.2-astra": {
+      "description": "GPT-6.2 Astra 旗舰审美[AA62.2]：Qoder HungerG → Kimi K3.1 Pro → Qwen4 Max",
+      "candidates": [
+        {
+          "backend": "qoder-cn",
+          "model": "hmodel"
+        },
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen4-max"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        }
+      ]
+    },
+    "gpt-6.1-terra": {
+      "description": "GPT-6.1 Terra 高阶[AA38.3]：Qwen4 Max → GLM-5.4 → GLM-5.3",
+      "candidates": [
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen4-max"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.4"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3"
+        }
+      ]
+    },
+    "gpt-6.1-sol": {
+      "description": "GPT-6.1 Sol 高阶：Kimi K3 Agent → Hy4 深度 → Kimi 思考",
+      "candidates": [
+        {
+          "backend": "kimi",
+          "model": "k3-agent"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4std"
+        },
+        {
+          "backend": "kimi",
+          "model": "kimi-k2-thinking"
+        }
+      ]
+    },
+    "gpt-6-sol": {
+      "description": "GPT-6 Sol 中阶[AA37.0]：GLM-5.3(44.3) 多后端 → Qwen3.8-Max",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "officeace",
+          "model": "glm-5.3"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen3.8-max"
+        }
+      ]
+    },
+    "gpt-6-astra": {
+      "description": "GPT-6 Astra 中阶：Mimo v2.6 Pro(Econ80.6) → GLM-5.3",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "mimo-v2.6-pro"
+        },
+        {
+          "backend": "trae-cn",
+          "model": "mimo-v2.6-pro"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "glm-5.3"
+        }
+      ]
+    },
+    "gpt-6-luna": {
+      "description": "GPT-6 Luna 中阶快[AA79.3 Econ]：GLM-5.3-Flash(53.2) → MiniMax-Flash",
+      "candidates": [
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "minimax-m3.1-flash"
+        }
+      ]
+    },
+    "gpt-5.6-sol": {
+      "description": "GPT-5.6 Sol 快：Hy4Flash(50.9) → Kimi K2P6 → Qoder Fast",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "hy4flash-free"
+        },
+        {
+          "backend": "kimi",
+          "model": "k2p6"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        }
+      ]
+    },
+    "gpt-5.6-terra": {
+      "description": "GPT-5.6 Terra 快：GLM-5.3-Flash(53.2) → Qwen3.8-Flash(78.5 Econ)",
+      "candidates": [
+        {
+          "backend": "officeace",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "glm-5.3-flash"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "qwen3.8-flash"
+        }
+      ]
+    },
+    "gpt-5.6-luna": {
+      "description": "GPT-5.6 Luna 快：SpaceBunny(太空兔) → Qwen Flash → MiniMax-Flash",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "space-bunny"
+        },
+        {
+          "backend": "qwenwork-cn",
+          "model": "flash"
+        },
+        {
+          "backend": "workbuddy-cn",
+          "model": "minimax-m3.1-flash"
+        }
+      ]
+    },
+    "gpt-5.5": {
+      "description": "GPT-5.5 入门：DeepSeek V4.1 Flash[AA47.3/32.4](pro 不如 flash) → Qoder Fast",
+      "candidates": [
+        {
+          "backend": "workbuddy-cn",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "backend": "codearts",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "backend": "qoder-cn",
+          "model": "fast"
+        }
+      ]
+    }
+  },
+  "blockedModels": [
+    {
+      "backend": "workbuddy-cn",
+      "model": "step-5-preview"
+    },
+    {
+      "backend": "codearts",
+      "model": "glm-5.2-sft-harmony"
+    }
+  ]
+}

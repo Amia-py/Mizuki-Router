@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Mizuki-Router" Manufacturer="Amia-py" Version="1.0.0.0"
+           UpgradeCode="8F3C1D2E-5A6B-4C7D-9E0F-1A2B3C4D5E6F"
+           Scope="perUserOrMachine">
+    <SummaryInformation Description="本地多后端 AI 反代路由（Lite 版）" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新版本。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="Main" Title="Mizuki-Router" Level="1">
+      <ComponentGroupRef Id="RouterFiles" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="Mizuki-Router">
+        <Directory Id="BackendsFolder" Name="backends" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="RouterFiles" Directory="INSTALLFOLDER">
+      <Component Id="RouterExe" Guid="A1B2C3D4-5E6F-4A7B-8C9D-0E1F2A3B4C5D">
+        <File Source="payload/router-lite.exe" KeyPath="yes" />
+        <CreateFolder Directory="BackendsFolder" />
+      </Component>
+      <Component Id="Bridge" Guid="B2C3D4E5-6F7A-4B8C-9D0E-1F2A3B4C5D6E">
+        <File Source="payload/bridge.cjs" KeyPath="yes" />
+      </Component>
+      <Component Id="Config" Guid="C3D4E5F6-7A8B-4C9D-0E1F-2A3B4C5D6E7F">
+        <File Source="payload/router-config.json" KeyPath="yes" />
+      </Component>
+      <Component Id="InstallScript" Guid="D4E5F6A7-8B9C-4D0E-1F2A-3B4C5D6E7F80">
+        <File Source="payload/install.ps1" KeyPath="yes" />
+      </Component>
+      <Component Id="Readme" Guid="E5F6A7B8-9C0D-4E1F-2A3B-4C5D6E7F8091">
+        <File Source="payload/README.md" KeyPath="yes" />
+      </Component>
+      <Component Id="ReadmeLite" Guid="F6A7B8C9-0D1E-4F2A-3B4C-5D6E7F8091A2">
+        <File Source="payload/README-LITE.md" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>

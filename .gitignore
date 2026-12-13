@@ -1,5 +1,6 @@
 # ===== 凭据与密钥（绝不提交）=====
 backends/*.json
+backends/README-凭据.txt
 *-key.json
 *-token.json
 *-auth.json
@@ -36,6 +37,8 @@ __pycache__/
 *.pyc
 *.exe
 *.exe~
+*.msi
+*.wixpdb
 
 # ===== 编辑器 / 系统 =====
 .vs/
