@@ -4,9 +4,14 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ok = $false
 try { $r = Invoke-RestMethod 'http://127.0.0.1:8899/health' -TimeoutSec 3; $ok = [bool]$r.ok } catch {}
 if (-not $ok) {
-  $proc = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'Mizuki-Router[\\/]router\.cjs' }
+  $proc = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'dist-lite[\\/]router-lite\.exe|Mizuki-Router[\\/]router\.cjs' }
   if (-not $proc) {
-    Start-Process -FilePath 'D:\nodejs\node.exe' -ArgumentList 'D:\KaiFa\wb-proxy\Mizuki-Router\router.cjs' -WorkingDirectory 'D:\KaiFa\wb-proxy\Mizuki-Router' -WindowStyle Hidden
+    $lite = 'D:\KaiFa\wb-proxy\Mizuki-Router\dist-lite\router-lite.exe'
+    if (Test-Path -LiteralPath $lite) {
+      Start-Process -FilePath $lite -WorkingDirectory (Split-Path -Parent $lite) -WindowStyle Hidden
+    } else {
+      Start-Process -FilePath 'D:\nodejs\node.exe' -ArgumentList 'D:\KaiFa\wb-proxy\Mizuki-Router\router.cjs' -WorkingDirectory 'D:\KaiFa\wb-proxy\Mizuki-Router' -WindowStyle Hidden
+    }
   }
   return
 }
